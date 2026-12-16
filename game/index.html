@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot Hunt · 找不同大冒险</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='27' cy='27' r='17' fill='none' stroke='%23ffb84d' stroke-width='7'/%3E%3Cline x1='40' y1='40' x2='56' y2='56' stroke='%23ffb84d' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='27' cy='27' r='6' fill='%2357e6c9'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <h1>Spot Hunt</h1>
+        <p>找不同大冒险</p>
+      </div>
+    </div>
+    <div class="hud-stats" role="status" aria-label="游戏状态">
+      <div class="stat level-stat">
+        <span class="stat-label">关卡</span>
+        <strong id="hud-level">雨后老街</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">已找到</span>
+        <strong id="hud-found">0 / 7</strong>
+        <span class="pips" id="hud-pips" aria-hidden="true"></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">用时</span>
+        <strong id="hud-time">0:00</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">分数</span>
+        <strong id="hud-score">0</strong>
+        <span class="combo" id="hud-combo"></span>
+      </div>
+    </div>
+    <nav class="hud-actions">
+      <button id="btn-hint" type="button" title="提示 (H)">💡 提示 <span id="hint-count">×3</span></button>
+      <button id="btn-pause" type="button" title="暂停 (P)">⏸ 暂停</button>
+      <button id="btn-restart" type="button" title="重开 (R)">↻ 重开</button>
+      <button id="btn-map" type="button" title="选关 (Esc)">☰ 选关</button>
+      <button id="btn-sound" type="button" title="音效开关 (M)" aria-pressed="true">♪</button>
+    </nav>
+  </header>
+
+  <main id="stage">
+    <figure class="panel" id="panel-a">
+      <canvas id="canvas-a" width="640" height="480" tabindex="0"
+        aria-label="原图。点击任意一处与右图不同的地方。"></canvas>
+      <figcaption><span class="panel-tag">原图</span><span class="panel-hint">点任意一幅图都可以</span></figcaption>
+    </figure>
+    <div class="versus" aria-hidden="true">
+      <span id="versus-count">7</span>
+      <small>处不同</small>
+    </div>
+    <figure class="panel" id="panel-b">
+      <canvas id="canvas-b" width="640" height="480" tabindex="0"
+        aria-label="找茬图。点击任意一处与左图不同的地方。"></canvas>
+      <figcaption><span class="panel-tag alt">找茬图</span><span class="panel-hint">方向键移动准星，空格确认</span></figcaption>
+    </figure>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer id="footbar">
+    <span>点击不同之处 · 误点 +5 秒</span>
+    <span>方向键 + 空格 · H 提示 · P 暂停 · R 重开 · M 静音</span>
+    <span id="foot-best"></span>
+  </footer>
+
+  <!-- Level map overlay -->
+  <section id="overlay-map" class="overlay" hidden>
+    <div class="sheet sheet-wide">
+      <h2>☰ 选择关卡</h2>
+      <p class="sheet-sub">每关藏着 <strong>7 处不同</strong>：颜色、消失、新增、大小方向、图案文字，样样都有。找得越快、误点越少，星星越多。</p>
+      <div id="level-cards"></div>
+      <p class="sheet-foot">进度与最佳成绩保存在本机浏览器中。</p>
+    </div>
+  </section>
+
+  <!-- Pause overlay -->
+  <section id="overlay-pause" class="overlay" hidden>
+    <div class="sheet">
+      <h2>⏸ 已暂停</h2>
+      <p class="sheet-sub">画面已遮住，休息一下眼睛。</p>
+      <div class="sheet-actions">
+        <button id="btn-resume" type="button" class="primary">▶ 继续游戏</button>
+        <button id="btn-pause-restart" type="button">↻ 重新开始</button>
+        <button id="btn-pause-map" type="button">☰ 返回选关</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Victory overlay -->
+  <section id="overlay-victory" class="overlay" hidden>
+    <div class="sheet">
+      <h2>🎉 全部找到！</h2>
+      <div id="victory-stars" aria-label="星级"></div>
+      <p class="sheet-sub" id="victory-level"></p>
+      <dl class="victory-stats">
+        <div><dt>用时</dt><dd id="victory-time">0:00</dd></div>
+        <div><dt>准确率</dt><dd id="victory-accuracy">100%</dd></div>
+        <div><dt>最高连击</dt><dd id="victory-combo">×1</dd></div>
+        <div><dt>得分</dt><dd id="victory-score">0</dd></div>
+      </dl>
+      <ul id="victory-list"></ul>
+      <div class="sheet-actions">
+        <button id="btn-next" type="button" class="primary">下一关 →</button>
+        <button id="btn-again" type="button">↻ 再玩一次</button>
+        <button id="btn-victory-map" type="button">☰ 选关</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

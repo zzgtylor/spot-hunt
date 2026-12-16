@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?shot=cover" },
+  { "name": "2-level-map.jpg", "query": "?shot=map" },
+  { "name": "3-autumn-farm.jpg", "query": "?shot=farm" },
+  { "name": "4-victory.jpg", "query": "?shot=victory" }
+]
