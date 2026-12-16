@@ -45,10 +45,19 @@ export function renderLevelMap(container, levels, onPick, progressOverride = nul
     card.style.setProperty('--card-accent', level.accent);
     card.setAttribute('aria-label', `开始第 ${index + 1} 关：${level.name}`);
 
+    const thumbWrap = document.createElement('span');
+    thumbWrap.className = 'level-card-thumb';
     const thumb = document.createElement('canvas');
     thumb.width = 640;
     thumb.height = 480;
     level.draw(thumb.getContext('2d'), 2.4 + index * 1.7, () => false);
+    const badge = document.createElement('span');
+    badge.className = 'level-badge';
+    badge.textContent = `第 ${index + 1} 关`;
+    const play = document.createElement('span');
+    play.className = 'level-play';
+    play.textContent = record ? '▶ 再玩一次' : '▶ 开始找茬';
+    thumbWrap.append(thumb, badge, play);
 
     const body = document.createElement('div');
     body.className = 'level-card-body';
@@ -62,7 +71,7 @@ export function renderLevelMap(container, levels, onPick, progressOverride = nul
           : '<span class="best none">尚未通关</span>'}
       </div>`;
 
-    card.append(thumb, body);
+    card.append(thumbWrap, body);
     card.addEventListener('click', () => onPick(index));
     container.append(card);
   });

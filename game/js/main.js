@@ -55,8 +55,9 @@ function updateHud() {
   $('hud-score').textContent = state.score;
   $('versus-count').textContent = level().diffs.length - state.found.size;
   $('hint-count').textContent = `×${state.hintsLeft}`;
+  $('hud-progress').style.width = `${state.found.size / level().diffs.length * 100}%`;
   const comboEl = $('hud-combo');
-  comboEl.textContent = state.combo >= 2 ? `连击 ×${state.combo}` : '';
+  comboEl.textContent = state.combo >= 2 ? `🔥 连击 ×${state.combo}` : '';
   comboEl.classList.toggle('show', state.combo >= 2);
   const pips = $('hud-pips');
   if (pips.childElementCount !== level().diffs.length) {

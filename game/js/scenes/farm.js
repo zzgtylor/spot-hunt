@@ -360,4 +360,297 @@ export function drawFarm(ctx, t, mut) {
     ell(ctx, x, y, 6, 3.4, ['#d98a3c', '#c96a35', '#e8b34b', '#b85c38'][i % 4],
       t * 1.6 + i);
   }
+
+  density(ctx, t);
+}
+
+// Extra density layer (identical on both panels, kept clear of the 7 diffs):
+// balloon, rainbow, farmer, animals, corn frame, flowers and farm props.
+function density(ctx, t) {
+  // sun rays + faint rainbow + hot-air balloon + bird flock
+  ctx.save(); ctx.translate(108, 92); ctx.rotate(t * 0.03);
+  for (let i = 0; i < 12; i++) {
+    ctx.rotate(Math.PI / 6);
+    poly(ctx, [[52, -7], [96, 0], [52, 7]], 'rgba(255,238,180,.16)');
+  }
+  ctx.restore();
+  const rainbow = ['#e5639e', '#f28a4a', '#f2c14e', '#7fb069', '#57b6e6'];
+  rainbow.forEach((c, i) => {
+    ctx.strokeStyle = c + '55'; ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.arc(-6, 348, 302 - i * 8, Math.PI * 1.52, Math.PI * 1.94); ctx.stroke();
+  });
+  const bx = 222 + Math.sin(t * 0.45) * 6, by = 62 + Math.cos(t * 0.6) * 4;
+  const balloonCols = ['#d64541', '#f2c14e', '#3f8ca8', '#e5639e', '#7fb069'];
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(bx, by, 27, 31, 0, 0, Math.PI * 2); ctx.clip();
+  balloonCols.forEach((c, i) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(bx - 27 + i * 10.8, by - 31, 10.8, 62);
+  });
+  ctx.restore();
+  poly(ctx, [[bx - 15, by + 23], [bx + 15, by + 23], [bx + 8, by + 42], [bx - 8, by + 42]], '#3f8ca8');
+  ctx.strokeStyle = 'rgba(120,70,40,.45)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(bx, by, 27, 31, 0, 0, Math.PI * 2); ctx.stroke();
+  ell(ctx, bx - 9, by - 12, 8, 13, 'rgba(255,255,255,.4)', -0.4);
+  line(ctx, bx - 12, by + 28, bx - 8, by + 42, '#6b4a2e', 2.2);
+  line(ctx, bx + 12, by + 28, bx + 8, by + 42, '#6b4a2e', 2.2);
+  rr(ctx, bx - 10, by + 42, 20, 14, 3, '#9a6b3f');
+  circ(ctx, bx, by + 40, 5, '#f0c8a0');
+  ctx.strokeStyle = 'rgba(90,50,40,.75)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  for (let i = 0; i < 5; i++) {
+    const fx = 404 + i * 26 - Math.abs(i - 2) * 4, fy = 34 + Math.abs(i - 2) * 11;
+    const flap = Math.sin(t * 6.5 + i * 1.4) * 3;
+    ctx.beginPath();
+    ctx.moveTo(fx - 8, fy + flap);
+    ctx.quadraticCurveTo(fx - 2.5, fy - 4, fx, fy);
+    ctx.quadraticCurveTo(fx + 2.5, fy - 4, fx + 8, fy + flap);
+    ctx.stroke();
+  }
+  // butterflies
+  for (const [fx, fy, c, ph] of [[196, 300, '#e5639e', 0], [500, 268, '#57b6e6', 2.2],
+    [96, 392, '#f2c14e', 4.1], [576, 392, '#9b5de5', 1.3]]) {
+    const x = fx + Math.sin(t * 1.7 + ph) * 13, y = fy + Math.cos(t * 2.3 + ph) * 8;
+    const flap = 0.45 + Math.abs(Math.sin(t * 11 + ph)) * 0.55;
+    ell(ctx, x - 6 * flap, y - 3, 6.5, 4.4, c, -0.6);
+    ell(ctx, x + 6 * flap, y - 3, 6.5, 4.4, c, 0.6);
+    ell(ctx, x - 4.6 * flap, y + 3.4, 4.6, 3.4, c, 0.5);
+    ell(ctx, x + 4.6 * flap, y + 3.4, 4.6, 3.4, c, -0.5);
+    ell(ctx, x, y, 2, 5.5, '#4a3a30');
+  }
+
+  // distant farmhouse, pine row, lavender + green crop strips on the hills
+  rr(ctx, 22, 240, 44, 30, 3, '#e8dcc4');
+  poly(ctx, [[16, 242], [44, 222], [72, 242]], '#a84a34');
+  rr(ctx, 38, 252, 12, 18, 2, '#7d4f2c');
+  rr(ctx, 26, 248, 9, 9, 2, '#ffe2a0'); rr(ctx, 54, 248, 9, 9, 2, '#ffe2a0');
+  rr(ctx, 72, 228, 15, 42, 5, '#b9c2cf');
+  ell(ctx, 79.5, 229, 7.5, 4.6, '#8b95a1');
+  for (const [tx, ts] of [[596, 1], [618, 1.25], [574, 0.8]]) {
+    line(ctx, tx, 282, tx, 258, '#6b4a2e', 4.5);
+    for (let i = 0; i < 3; i++)
+      poly(ctx, [[tx - (20 - i * 5) * ts, 264 - i * 15 * ts],
+        [tx, 232 - i * 15 * ts], [tx + (20 - i * 5) * ts, 264 - i * 15 * ts]],
+        i % 2 ? '#4c7d4a' : '#3f6b42');
+  }
+  poly(ctx, [[96, 292], [196, 268], [228, 288], [128, 314]], 'rgba(155,93,229,.5)');
+  for (let i = 0; i < 22; i++) {
+    const lr = rng(600 + i);
+    circ(ctx, 108 + lr() * 104, 280 + lr() * 26, 2.6, '#c9a3dd');
+  }
+  poly(ctx, [[452, 282], [556, 262], [584, 284], [482, 306]], 'rgba(110,170,90,.5)');
+
+  // clothesline from apple tree to barn
+  ctx.strokeStyle = 'rgba(90,60,45,.8)'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(138, 264);
+  ctx.quadraticCurveTo(188, 282, 238, 256); ctx.stroke();
+  const clothes = ['#57b6e6', '#f6ead2', '#e5639e', '#f2c14e'];
+  clothes.forEach((c, i) => {
+    const p = 0.14 + i * 0.24;
+    const x = (1 - p) * (1 - p) * 138 + 2 * (1 - p) * p * 188 + p * p * 238;
+    const y = (1 - p) * (1 - p) * 264 + 2 * (1 - p) * p * 282 + p * p * 256;
+    const sway = Math.sin(t * 2.2 + i * 1.5) * 2.4;
+    poly(ctx, [[x - 9, y], [x + 9, y], [x + 9 + sway, y + 19], [x - 9 + sway, y + 19]], c);
+    poly(ctx, [[x - 9, y], [x - 15, y + 6], [x - 9, y + 10]], c);
+    poly(ctx, [[x + 9, y], [x + 15, y + 6], [x + 9, y + 10]], c);
+  });
+  // ladder + milk cans by the barn
+  line(ctx, 424, 334, 444, 238, '#8a6242', 4.5);
+  line(ctx, 438, 334, 458, 238, '#8a6242', 4.5);
+  for (let i = 0; i < 6; i++)
+    line(ctx, 427 + i * 3.2, 320 - i * 15.5, 441 + i * 3.2, 320 - i * 15.5, '#a87c52', 3.6);
+  for (const mx of [446, 466]) {
+    rr(ctx, mx, 308, 16, 26, 5, '#c8d2dc');
+    rr(ctx, mx + 3, 300, 10, 9, 3, '#9db2c4');
+    line(ctx, mx, 318, mx + 16, 318, 'rgba(90,105,120,.6)', 2.6);
+  }
+
+  // beehive + bees, mailbox, signpost
+  rr(ctx, 248, 392, 30, 17, 4, '#f2c14e');
+  rr(ctx, 251, 376, 24, 17, 4, '#e8b34b');
+  poly(ctx, [[246, 377], [263, 364], [280, 377]], '#c98a2e');
+  ell(ctx, 263, 400, 6, 3.6, '#6b4a16');
+  for (let i = 0; i < 6; i++) {
+    const a = t * 2.6 + i * 1.05;
+    const x = 263 + Math.cos(a) * (24 + (i % 3) * 7), y = 382 + Math.sin(a * 1.3) * 13;
+    ell(ctx, x, y, 3.6, 2.8, '#f2c14e');
+    line(ctx, x - 1, y - 2.4, x - 1, y + 2.4, '#4a3a30', 1.6);
+    ell(ctx, x, y - 3.6, 3, 1.8, 'rgba(255,255,255,.75)');
+  }
+  line(ctx, 296, 388, 296, 356, '#7a5a3c', 5);
+  rr(ctx, 280, 336, 34, 22, 9, '#c8434f');
+  rr(ctx, 280, 336, 34, 8, 4, '#e5636e');
+  line(ctx, 312, 340, 312, 326, '#8a2f3a', 3);
+  poly(ctx, [[312, 326], [324, 330], [312, 335]], '#f2c14e');
+  txt(ctx, '✉', 297, 348, 13, '#f6ead2');
+  line(ctx, 372, 470, 372, 424, '#7a5a3c', 6);
+  rr(ctx, 346, 424, 54, 17, 4, '#9a6b3f');
+  txt(ctx, '农场 →', 373, 433, 12, '#f6ead2');
+  rr(ctx, 350, 444, 48, 16, 4, '#8a5f36');
+  txt(ctx, '← 市集', 374, 453, 11.5, '#f6ead2');
+
+  // farmer with pitchfork
+  const fx = 398, fy = 402;
+  ell(ctx, fx, fy + 52, 24, 5.5, 'rgba(90,50,20,.3)');
+  line(ctx, fx - 5, fy + 22, fx - 8, fy + 50, '#3f5a7a', 8);
+  line(ctx, fx + 6, fy + 22, fx + 11, fy + 50, '#3f5a7a', 8);
+  ell(ctx, fx - 9, fy + 52, 7, 3.6, '#5a3a22');
+  ell(ctx, fx + 13, fy + 52, 7, 3.6, '#5a3a22');
+  poly(ctx, [[fx - 13, fy + 26], [fx - 11, fy - 14], [fx + 11, fy - 14], [fx + 13, fy + 26]], '#4a6b9e');
+  rr(ctx, fx - 11, fy - 14, 22, 12, 3, '#c8434f');
+  line(ctx, fx - 10, fy - 8, fx - 24, fy + 12, '#c8434f', 7);
+  line(ctx, fx + 10, fy - 8, fx + 22, fy + 6, '#c8434f', 7);
+  circ(ctx, fx - 25, fy + 14, 4.6, '#f0c8a0');
+  circ(ctx, fx + 23, fy + 8, 4.6, '#f0c8a0');
+  circ(ctx, fx, fy - 25, 11, '#f0c8a0');
+  circ(ctx, fx - 4, fy - 26, 1.7, '#4a3a30');
+  circ(ctx, fx + 4.5, fy - 26, 1.7, '#4a3a30');
+  ctx.strokeStyle = '#a86a4a'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(fx, fy - 20, 5, 0.3, Math.PI - 0.3); ctx.stroke();
+  ell(ctx, fx, fy - 35, 19, 5.4, '#e8c46a');
+  poly(ctx, [[fx - 10, fy - 35], [fx - 7, fy - 50], [fx + 8, fy - 50], [fx + 11, fy - 35]], '#dcb45e');
+  rr(ctx, fx - 10, fy - 39, 21, 5, 2, '#c8434f');
+  line(ctx, fx + 23, fy + 8, fx + 30, fy - 34, '#8a6242', 4);
+  for (const ox of [-6, 0, 6])
+    line(ctx, fx + 30 + ox, fy - 34, fx + 30 + ox, fy - 50, '#9db2c4', 2.8);
+  line(ctx, fx + 24, fy - 34, fx + 36, fy - 34, '#9db2c4', 3);
+
+  // goat, pig, ducks, rooster + chicks, dog
+  const gx = 64, gy = 368;
+  ell(ctx, gx, gy, 21, 13, '#f2ead8');
+  ell(ctx, gx - 6, gy - 3, 9, 6.5, '#c9b18a');
+  circ(ctx, gx + 21, gy - 12, 9, '#f6f0e0');
+  ell(ctx, gx + 26, gy - 6, 6, 4.6, '#e8dcc4');
+  poly(ctx, [[gx + 16, gy - 19], [gx + 10, gy - 30], [gx + 21, gy - 21]], '#c9b18a');
+  poly(ctx, [[gx + 24, gy - 20], [gx + 22, gy - 31], [gx + 28, gy - 21]], '#c9b18a');
+  circ(ctx, gx + 23, gy - 13, 1.9, '#4a3a30');
+  poly(ctx, [[gx + 24, gy - 3], [gx + 27, gy + 6], [gx + 20, gy - 2]], '#e8dcc4');
+  for (const lx of [-14, -6, 9, 16]) line(ctx, gx + lx, gy + 11, gx + lx, gy + 26, '#e8dcc4', 5);
+  line(ctx, gx - 20, gy - 6, gx - 27, gy - 16, '#f2ead8', 4.5);
+  circ(ctx, gx + 19, gy + 1, 3.6, '#e8b34b');
+  const pgx = 604, pgy = 372;
+  ell(ctx, pgx, pgy, 23, 15, '#f2a8b8');
+  circ(ctx, pgx - 22, pgy - 4, 11, '#f6b8c6');
+  ell(ctx, pgx - 31, pgy - 2, 6, 5, '#e88aa0');
+  circ(ctx, pgx - 33, pgy - 3.4, 1.5, '#b85a72'); circ(ctx, pgx - 29.5, pgy - 3.4, 1.5, '#b85a72');
+  poly(ctx, [[pgx - 26, pgy - 14], [pgx - 21, pgy - 21], [pgx - 18, pgy - 13]], '#e88aa0');
+  circ(ctx, pgx - 23, pgy - 7, 1.9, '#4a3a30');
+  for (const lx of [-13, -4, 9, 17]) line(ctx, pgx + lx, pgy + 13, pgx + lx, pgy + 25, '#e88aa0', 5.5);
+  ctx.strokeStyle = '#e88aa0'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(pgx + 25, pgy - 8, 5.5, 0, Math.PI * 1.7); ctx.stroke();
+  for (const [dux, duy, c] of [[552, 446, '#f6f1e4'], [594, 454, '#f7d774']]) {
+    const swim = Math.sin(t * 1.6 + dux) * 4;
+    ell(ctx, dux + swim, duy, 13, 7.5, c);
+    circ(ctx, dux + 12 + swim, duy - 7, 6, c);
+    poly(ctx, [[dux + 17 + swim, duy - 7], [dux + 24 + swim, duy - 5], [dux + 17 + swim, duy - 3]], '#f2a33c');
+    circ(ctx, dux + 13.5 + swim, duy - 8.4, 1.5, '#4a3a30');
+    ell(ctx, dux - 2 + swim, duy - 1, 7, 4, 'rgba(160,130,90,.45)', -0.25);
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.ellipse(dux + swim, duy + 7, 17, 3.6, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  const rx = 252, ry = 464;
+  ell(ctx, rx, ry, 14, 10, '#e8e0d0');
+  ell(ctx, rx + 2, ry - 2, 9, 6.5, '#c8552f', -0.3);
+  circ(ctx, rx + 13, ry - 10, 6.8, '#f2ead8');
+  circ(ctx, rx + 10, ry - 16.5, 3.4, '#d64541');
+  circ(ctx, rx + 15, ry - 17, 3.8, '#d64541');
+  circ(ctx, rx + 19, ry - 15, 3, '#d64541');
+  poly(ctx, [[rx + 19, ry - 10], [rx + 27, ry - 7.6], [rx + 19, ry - 5.6]], '#f2a33c');
+  circ(ctx, rx + 14.6, ry - 11.4, 1.7, '#4a3a30');
+  for (let i = 0; i < 4; i++) {
+    ctx.strokeStyle = ['#2e7d6e', '#3f8ca8', '#57a848', '#2e7d6e'][i];
+    ctx.lineWidth = 4.6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(rx - 12, ry - 4);
+    ctx.quadraticCurveTo(rx - 26 - i * 2, ry - 20 - i * 3, rx - 20 - i * 4, ry - 30 + i * 4);
+    ctx.stroke();
+  }
+  line(ctx, rx - 3, ry + 9, rx - 3, ry + 16, '#e8873a', 2.6);
+  line(ctx, rx + 5, ry + 9, rx + 5, ry + 16, '#e8873a', 2.6);
+  for (const [chx, chy, ph] of [[218, 470, 0], [232, 476, 2], [204, 462, 4]]) {
+    const hop = Math.abs(Math.sin(t * 5 + ph)) * 2.6;
+    ell(ctx, chx, chy - hop, 7.5, 6, '#f7d774');
+    circ(ctx, chx + 6.6, chy - 5.6 - hop, 4.4, '#f9e08a');
+    poly(ctx, [[chx + 10.6, chy - 5.6 - hop], [chx + 15, chy - 4.2 - hop], [chx + 10.6, chy - 3 - hop]], '#f2a33c');
+    circ(ctx, chx + 7.6, chy - 6.6 - hop, 1.2, '#4a3a30');
+  }
+  const dgx = 356, dgy = 466;
+  ell(ctx, dgx, dgy, 15, 9, '#8a5f36');
+  circ(ctx, dgx + 14, dgy - 7, 7.6, '#9a6b3f');
+  ell(ctx, dgx + 10.5, dgy - 12, 3.6, 6.4, '#5f3f22', 0.5);
+  circ(ctx, dgx + 16.6, dgy - 8, 1.6, '#2c2118');
+  circ(ctx, dgx + 21, dgy - 4.4, 2.1, '#2c2118');
+  ell(ctx, dgx + 18, dgy + 1, 3.4, 2, '#e58a9e', 0.4);
+  for (const lx of [-9.5, -3.5, 7, 12]) line(ctx, dgx + lx, dgy + 7, dgx + lx, dgy + 16, '#7a5230', 4);
+  ctx.strokeStyle = '#8a5f36'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(dgx - 14, dgy - 3.6);
+  ctx.quadraticCurveTo(dgx - 24, dgy - 10, dgx - 21, dgy - 18 + Math.sin(t * 8) * 3); ctx.stroke();
+  rr(ctx, dgx + 7, dgy - 3.4, 8, 5.4, 2.6, '#3f8ca8');
+
+  // corn-stalk frame at both edges
+  for (const [cx, flip] of [[10, 1], [630, -1], [30, 1], [610, -1]]) {
+    const sway = Math.sin(t * 1.5 + cx) * 3;
+    ctx.strokeStyle = '#5a8a3c'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, 480);
+    ctx.quadraticCurveTo(cx + sway * 0.5, 400, cx + sway, 330); ctx.stroke();
+    for (let i = 0; i < 5; i++) {
+      const ly = 452 - i * 27, dir = i % 2 ? flip : -flip;
+      ell(ctx, cx + dir * 15, ly, 17, 5, i % 2 ? '#6da34a' : '#7fb069', dir * -0.55);
+    }
+    ell(ctx, cx + flip * 9, 402, 6.4, 15, '#f2c14e', flip * 0.35);
+    ell(ctx, cx + flip * 9, 402, 3.4, 12, '#f7d774', flip * 0.35);
+    for (let i = 0; i < 4; i++)
+      line(ctx, cx + sway, 332, cx + sway + (i - 1.5) * 6, 314, '#e8c46a', 2.4);
+  }
+  // wildflowers, grass tufts, mushrooms, watering can, wheelbarrow, apple crate
+  const fl = rng(3141);
+  for (let i = 0; i < 40; i++) {
+    const x = fl() * W, y = 428 + fl() * 48;
+    if (x > 292 && x < 366) continue;
+    line(ctx, x, y + 6, x, y, '#5a8a3c', 2);
+    circ(ctx, x, y - 2, 3.4, ['#ff7a9e', '#ffffff', '#c9a3dd', '#f28a4a'][i % 4]);
+    circ(ctx, x, y - 2, 1.4, '#f2c14e');
+  }
+  const gr = rng(2718);
+  ctx.strokeStyle = '#7a9a44'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+  for (let i = 0; i < 34; i++) {
+    const x = gr() * W, y = 420 + gr() * 56;
+    for (const ox of [-4, 0, 4]) {
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + ox * 0.6, y - 8, x + ox + Math.sin(t * 2 + x) * 1.6, y - 13 - gr() * 5);
+      ctx.stroke();
+    }
+  }
+  for (const [mx, my, s] of [[432, 470, 1], [448, 474, 0.7], [420, 475, 0.55]]) {
+    rr(ctx, mx - 3.4 * s, my - 9 * s, 6.8 * s, 10 * s, 3, '#f6ead2');
+    ctx.beginPath(); ctx.ellipse(mx, my - 9 * s, 11 * s, 7.6 * s, 0, Math.PI, 0);
+    ctx.closePath(); ctx.fillStyle = '#c8434f'; ctx.fill();
+    circ(ctx, mx - 4 * s, my - 13 * s, 1.9 * s, '#f6ead2');
+    circ(ctx, mx + 3.6 * s, my - 11 * s, 1.5 * s, '#f6ead2');
+  }
+  poly(ctx, [[452, 474], [478, 474], [474, 452], [456, 452]], '#3f8ca8');
+  line(ctx, 456, 458, 440, 448, '#35708a', 5);
+  circ(ctx, 438, 447, 5, '#35708a');
+  ctx.strokeStyle = '#35708a'; ctx.lineWidth = 3.6;
+  ctx.beginPath(); ctx.arc(465, 452, 10, Math.PI, 0); ctx.stroke();
+  poly(ctx, [[482, 462], [532, 462], [522, 480], [492, 480]], '#7a9a44');
+  circ(ctx, 498, 458, 10, '#ef8f3c'); circ(ctx, 516, 456, 9, '#e07f2e');
+  circ(ctx, 507, 448, 8.6, '#f28a4a');
+  circ(ctx, 507, 484, 7.5, '#39424e'); circ(ctx, 507, 484, 3, '#9db2c4');
+  line(ctx, 522, 476, 540, 486, '#6b4a2e', 4.4);
+  rr(ctx, 14, 448, 40, 32, 3, '#9a6b3f');
+  ctx.strokeStyle = 'rgba(70,45,18,.55)'; ctx.lineWidth = 2.4;
+  ctx.strokeRect(17, 451, 34, 26);
+  for (let i = 0; i < 6; i++)
+    circ(ctx, 23 + (i % 3) * 12, 444 - Math.floor(i / 3) * 9, 6, i % 2 ? '#d63c2f' : '#e8873a');
+
+  // pollen sparkles, warm glow, vignette
+  const po = rng(1618);
+  for (let i = 0; i < 36; i++) {
+    const x = (po() * W + t * 9) % W, y = (po() * H + Math.sin(t * 1.4 + i) * 6 + H) % H;
+    circ(ctx, x, y, 1.8, 'rgba(255,240,190,.65)');
+  }
+  glow(ctx, 108, 92, 210, 'rgba(255,230,160,.22)');
+  glow(ctx, 560, 420, 200, 'rgba(255,160,90,.12)');
+  const vg = ctx.createRadialGradient(320, 240, 260, 320, 240, 470);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(80,35,15,.26)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 }

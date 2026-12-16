@@ -306,4 +306,207 @@ export function drawStreet(ctx, t, mut) {
   ctx.stroke();
   for (const [x, y] of [[120, 356], [420, 348], [590, 360]])
     ell(ctx, x + Math.sin(t * 0.4 + x) * 8, y, 90, 12, 'rgba(220,232,242,.10)');
+
+  density(ctx, t);
+}
+
+// Extra density layer (identical on both panels, kept clear of the 7 diffs):
+// festoon bulbs, posters, a pedestrian, pigeons, lamps, signs and reflections.
+function density(ctx, t) {
+  // coloured stars + shooting star + pink-lit cloud band
+  const sr = rng(515);
+  for (let i = 0; i < 42; i++)
+    circ(ctx, sr() * W, sr() * 120, sr() * 1.5 + 0.6,
+      ['rgba(255,220,160,.8)', 'rgba(160,230,255,.8)', 'rgba(255,180,220,.75)'][i % 3]);
+  const sx = ((t * 70) % 760) - 60, sy = 18 + ((t * 70) % 760) * 0.09;
+  if (sx < 300) {
+    const g = ctx.createLinearGradient(sx, sy, sx - 64, sy - 14);
+    g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.strokeStyle = g; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx - 64, sy - 14); ctx.stroke();
+  }
+  for (const [cx, cy, s] of [[150, 26, 0.8], [400, 18, 0.65]])
+    for (const [ox, oy, r] of [[0, 0, 24], [28, 3, 17], [-28, 4, 16]])
+      ell(ctx, cx + ox * s, cy + oy * s, r * s * 1.6, r * s * 0.55, 'rgba(120,80,110,.5)');
+
+  // chimney smoke, roof antenna + dishes, cat on the shop roof
+  for (const [bx, by] of [[36, 124], [618, 132]]) {
+    rr(ctx, bx - 7, by - 16, 14, 18, 2, '#4a3a44');
+    for (let i = 0; i < 4; i++) {
+      const ph = (t * 0.32 + i / 4) % 1;
+      circ(ctx, bx + ph * 22, by - 22 - ph * 42, 5 + ph * 11, `rgba(215,225,238,${0.34 * (1 - ph)})`);
+    }
+  }
+  line(ctx, 92, 122, 92, 84, '#8b95a1', 3);
+  for (const dy of [92, 102, 112]) line(ctx, 92 - (118 - dy), dy, 92 + (118 - dy), dy, '#8b95a1', 2.4);
+  circ(ctx, 92, 82, 3.4, Math.sin(t * 4) > 0 ? '#ff6a5a' : '#7a2a24');
+  ell(ctx, 262, 184, 15, 9, '#241f2c');
+  circ(ctx, 275, 177, 7.5, '#241f2c');
+  poly(ctx, [[269, 172], [271, 163], [276, 170]], '#241f2c');
+  poly(ctx, [[277, 170], [283, 163], [284, 173]], '#241f2c');
+  circ(ctx, 273, 177, 1.5, '#ffd98a'); circ(ctx, 279, 177, 1.5, '#ffd98a');
+  ctx.strokeStyle = '#241f2c'; ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.moveTo(248, 186);
+  ctx.quadraticCurveTo(236, 180, 240, 166 + Math.sin(t * 2.6) * 3); ctx.stroke();
+
+  // festoon bulb strings between the buildings
+  for (const [x0, x1, y0] of [[2, 210, 202], [446, 638, 202]]) {
+    ctx.strokeStyle = 'rgba(12,12,22,.85)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x0, y0);
+    ctx.quadraticCurveTo((x0 + x1) / 2, y0 + 30, x1, y0 - 6); ctx.stroke();
+    for (let i = 1; i < 8; i++) {
+      const p = i / 8, x = x0 + (x1 - x0) * p;
+      const y = (1 - p) * (1 - p) * y0 + 2 * (1 - p) * p * (y0 + 30) + p * p * (y0 - 6);
+      const c = ['#ffb84d', '#ff7a9e', '#57e6c9', '#8ad8f2'][i % 4];
+      glow(ctx, x, y + 7, 15, 'rgba(255,200,120,.22)');
+      line(ctx, x, y, x, y + 5, '#22202c', 2);
+      circ(ctx, x, y + 9, 4.2, c);
+      circ(ctx, x - 1.4, y + 7.6, 1.4, 'rgba(255,255,255,.9)');
+    }
+  }
+
+  // posters, round hanging sign, 24H neon, window silhouette
+  rr(ctx, 158, 296, 36, 50, 3, '#e8dcc4');
+  rr(ctx, 158, 296, 36, 16, 3, '#c8434f');
+  txt(ctx, '戏', 176, 321, 20, '#8a2f3a');
+  for (let i = 0; i < 3; i++) line(ctx, 164, 334 + i * 5, 188, 334 + i * 5, 'rgba(90,70,60,.6)', 2);
+  rr(ctx, 596, 226, 34, 48, 3, '#d8e6ee');
+  rr(ctx, 596, 226, 34, 15, 3, '#3f7f8c');
+  txt(ctx, '影', 613, 252, 19, '#2f5a6b');
+  for (let i = 0; i < 3; i++) line(ctx, 602, 264 + i * 5, 624, 264 + i * 5, 'rgba(70,90,105,.6)', 2);
+  line(ctx, 212, 228, 228, 240, '#39424e', 3.5);
+  circ(ctx, 230, 252, 16, '#20303e');
+  ctx.strokeStyle = '#ff9a5c'; ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.arc(230, 252, 16, 0, Math.PI * 2); ctx.stroke();
+  glow(ctx, 230, 252, 34, 'rgba(255,154,92,.25)');
+  txt(ctx, '咖', 230, 253, 17, '#ffb84d');
+  rr(ctx, 492, 276, 56, 22, 6, '#1d2733');
+  ctx.strokeStyle = '#ff7a9e'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(492, 276, 56, 22, 6); ctx.stroke();
+  glow(ctx, 520, 287, 36, 'rgba(255,122,158,.2)');
+  txt(ctx, '24H', 520, 288, 14, '#ff9ab8');
+  circ(ctx, 39, 196, 7, 'rgba(46,32,38,.85)');
+  ell(ctx, 39, 210, 10, 7, 'rgba(46,32,38,.85)');
+
+  // flower boxes under the shop windows + pepper string + menu board
+  for (const wx of [226, 348]) {
+    rr(ctx, wx + 2, 360, 78, 11, 3, '#6b4a34');
+    const fr = rng(wx * 3);
+    for (let i = 0; i < 9; i++) {
+      const fx = wx + 8 + i * 8.6;
+      ell(ctx, fx, 358, 5, 3.4, '#3fa065', (fr() - 0.5) * 1.4);
+      circ(ctx, fx + (fr() - 0.5) * 4, 353 - fr() * 4, 3.6,
+        ['#ff7a9e', '#ffb84d', '#e5639e', '#f6ead2'][i % 4]);
+    }
+  }
+  line(ctx, 304, 296, 304, 344, 'rgba(60,40,30,.8)', 2);
+  for (let i = 0; i < 7; i++) {
+    ell(ctx, 304 + (i % 2 ? 4 : -4), 302 + i * 6.4, 3.6, 5.4, i % 2 ? '#d63c2f' : '#e86a2a', i % 2 ? 0.5 : -0.5);
+  }
+  poly(ctx, [[362, 392], [394, 392], [390, 350], [366, 350]], '#f6ead2');
+  poly(ctx, [[362, 392], [394, 392], [392, 384], [364, 384]], '#c8434f');
+  txt(ctx, '今日', 378, 360, 12, '#8a2f3a');
+  txt(ctx, '茶 ¥5', 378, 375, 11.5, '#5a4632');
+
+  // pedestrian with umbrella, dog, pigeons
+  const px = 292, bob = Math.sin(t * 5.2) * 1.6;
+  ell(ctx, px, 452, 30, 6, 'rgba(0,0,0,.35)');
+  ctx.fillStyle = 'rgba(229,99,158,.35)';
+  for (let i = 0; i < 4; i++) ctx.fillRect(px - 8 + (i % 2) * 5, 454 + i * 6, 12 - i * 1.6, 3.4);
+  line(ctx, px - 4, 424, px - 11, 450, '#2c3444', 7);
+  line(ctx, px + 5, 424, px + 13, 448, '#2c3444', 7);
+  poly(ctx, [[px - 13, 428], [px - 10, 388 + bob], [px + 11, 388 + bob], [px + 14, 428]], '#3f7f8c');
+  rr(ctx, px - 13, 414, 27, 6, 3, '#f2c14e');
+  circ(ctx, px + 1, 378 + bob, 10, '#f0c8a0');
+  poly(ctx, [[px - 9, 374 + bob], [px + 11, 374 + bob], [px + 8, 364 + bob], [px - 6, 364 + bob]], '#c8434f');
+  line(ctx, px + 10, 396 + bob, px + 22, 414, '#3f7f8c', 6.5);
+  rr(ctx, px + 18, 412, 17, 20, 3, '#e8b34b');
+  line(ctx, px + 20, 412, px + 26, 404, '#8a6a2a', 2.6);
+  line(ctx, px + 2, 384 + bob, px + 2, 344, '#39424e', 3.5);
+  ctx.beginPath();
+  ctx.arc(px + 2, 356 + bob, 40, Math.PI * 1.02, Math.PI * 1.98);
+  ctx.quadraticCurveTo(px + 22, 346 + bob, px + 2, 356 + bob);
+  ctx.quadraticCurveTo(px - 18, 346 + bob, px - 38, 356 + bob);
+  ctx.closePath();
+  ctx.fillStyle = '#e5639e'; ctx.fill();
+  ctx.beginPath();
+  ctx.arc(px + 2, 356 + bob, 40, Math.PI * 1.35, Math.PI * 1.65);
+  ctx.lineTo(px + 2, 356 + bob); ctx.closePath();
+  ctx.fillStyle = '#c84a86'; ctx.fill();
+  for (let i = 0; i < 5; i++)
+    line(ctx, px - 36 + i * 19, 354 + bob - Math.sin(i / 4 * Math.PI) * 34, px - 36 + i * 19, 356 + bob, 'rgba(120,30,80,.35)', 2);
+  // dog
+  const dx = 238, dy = 446;
+  ell(ctx, dx, dy, 17, 10, '#c98d54');
+  circ(ctx, dx + 16, dy - 8, 8.5, '#d69e63');
+  ell(ctx, dx + 12, dy - 13, 4, 7, '#8a5f36', 0.5);
+  circ(ctx, dx + 19, dy - 9, 1.8, '#241f2c');
+  circ(ctx, dx + 24, dy - 5, 2.4, '#241f2c');
+  for (const lx of [-11, -4, 8, 14]) line(ctx, dx + lx, dy + 8, dx + lx, dy + 19, '#b57f47', 4.5);
+  ctx.strokeStyle = '#c98d54'; ctx.lineWidth = 4.5;
+  ctx.beginPath(); ctx.moveTo(dx - 16, dy - 4);
+  ctx.quadraticCurveTo(dx - 27, dy - 12, dx - 24, dy - 20 + Math.sin(t * 7) * 3); ctx.stroke();
+  rr(ctx, dx + 8, dy - 4, 9, 6, 3, '#c8434f');
+  // pigeons pecking
+  for (const [gx, gy, ph] of [[505, 460, 0], [536, 468, 2.1], [118, 466, 4.2]]) {
+    const peck = Math.max(0, Math.sin(t * 3.4 + ph)) * 3.4;
+    ell(ctx, gx, gy, 10, 7, '#8b95a8');
+    ell(ctx, gx - 2, gy - 1, 6.5, 4.4, '#6d7a90', -0.3);
+    circ(ctx, gx + 9, gy - 6 + peck, 4.4, '#5a8a7a');
+    poly(ctx, [[gx + 13, gy - 6 + peck], [gx + 18, gy - 4 + peck], [gx + 13, gy - 3 + peck]], '#e8a13c');
+    poly(ctx, [[gx - 9, gy - 2], [gx - 19, gy + 2], [gx - 8, gy + 4]], '#5d6a80');
+    line(ctx, gx - 2, gy + 6, gx - 2, gy + 11, '#c8552f', 2);
+    line(ctx, gx + 3, gy + 6, gx + 3, gy + 11, '#c8552f', 2);
+  }
+
+  // foreground street lamps framing the scene
+  for (const [lx, dir] of [[16, 1], [624, -1]]) {
+    line(ctx, lx, 474, lx, 306, '#232936', 6);
+    line(ctx, lx, 306, lx + dir * 22, 296, '#232936', 5);
+    glow(ctx, lx + dir * 26, 300, 44, 'rgba(255,214,140,.34)');
+    circ(ctx, lx + dir * 26, 300, 8, '#ffe6a8');
+    poly(ctx, [[lx + dir * 14, 294], [lx + dir * 38, 294], [lx + dir * 26, 284]], '#232936');
+    rr(ctx, lx - 7, 462, 14, 12, 3, '#2c3444');
+  }
+
+  // ground detail: orange crate, manhole + steam, drain, bollards, streaks
+  crate(ctx, 24, 436, 42, '#9a6b3f');
+  for (let i = 0; i < 7; i++)
+    circ(ctx, 33 + (i % 4) * 11, 432 - Math.floor(i / 4) * 10, 6.4, i % 2 ? '#f28a2e' : '#f7a83c');
+  ell(ctx, 212, 464, 30, 9, '#3a3f4e');
+  ell(ctx, 212, 462, 24, 6.6, '#4a5064');
+  for (let i = 0; i < 3; i++) {
+    const ph = (t * 0.45 + i / 3) % 1;
+    circ(ctx, 206 + ph * 14, 452 - ph * 30, 5 + ph * 9, `rgba(225,238,248,${0.3 * (1 - ph)})`);
+  }
+  rr(ctx, 578, 462, 46, 13, 3, '#333947');
+  for (let i = 0; i < 6; i++) line(ctx, 584 + i * 7.4, 464, 584 + i * 7.4, 473, '#171c28', 3);
+  for (const bx of [575, 608]) {
+    rr(ctx, bx, 428, 11, 30, 5, '#39424e');
+    rr(ctx, bx, 436, 11, 6, 2, '#ffd98a');
+    ell(ctx, bx + 5.5, 460, 10, 3.4, 'rgba(0,0,0,.35)');
+  }
+  for (const [x, c] of [[201, 'rgba(255,122,89,.4)'], [488, 'rgba(89,216,201,.38)'], [230, 'rgba(255,154,92,.35)']]) {
+    ctx.fillStyle = c;
+    for (let i = 0; i < 5; i++) ctx.fillRect(x - 7 + (i % 2) * 4, 392 + i * 15, 11 - i * 1.4, 6);
+  }
+  // rain splash rings + fallen leaves
+  const sp = rng(808);
+  ctx.strokeStyle = 'rgba(200,230,250,.5)'; ctx.lineWidth = 1.5;
+  for (let i = 0; i < 16; i++) {
+    const x = sp() * W, y = 386 + sp() * 86, ph = (t * 1.4 + i * 0.37) % 1;
+    ctx.beginPath(); ctx.ellipse(x, y, 3 + ph * 9, 1.2 + ph * 3, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  const lf = rng(909);
+  for (let i = 0; i < 18; i++)
+    ell(ctx, lf() * W, 392 + lf() * 80, 5.5, 3,
+      ['#d98a3c', '#c96a35', '#b85c38', '#e8b34b'][i % 4], lf() * 3);
+
+  // warm centre glow + vignette
+  glow(ctx, 320, 300, 330, 'rgba(255,180,100,.10)');
+  glow(ctx, 70, 430, 180, 'rgba(255,110,140,.08)');
+  glow(ctx, 580, 120, 190, 'rgba(90,200,220,.09)');
+  const vg = ctx.createRadialGradient(320, 240, 250, 320, 240, 470);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,8,20,.34)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 }
